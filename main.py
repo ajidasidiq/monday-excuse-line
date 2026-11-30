@@ -23,8 +23,14 @@ def main() -> None:
     assert line == line.strip() and "\n" not in line, "entry must be one line"
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(line + "\n")
+    # Read back what the grader will read: the file must hold exactly
+    # the line (plus its newline), so a partial or failed write is
+    # caught here instead of silently entering a broken file.
+    with open(path, encoding="utf-8") as f:
+        assert f.read() == line + "\n", "entry.txt does not match the line"
 
 
 if __name__ == "__main__":
